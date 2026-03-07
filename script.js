@@ -1,4 +1,4 @@
-// DOM Elements
+// DOM Elements - 
 const passwordInput = document.getElementById("password");
 const lengthSlider = document.getElementById("length");
 const lengthDisplay = document.getElementById("length-value");
@@ -18,8 +18,16 @@ const lowercaseLetters = "abcdefghijklmnopqrstuvwxyz";
 const numberCharacters = "0123456789";
 const symbolCharacters = "!@#$%^&*()-_=+[]{}|;:,.<>?/";
 
-lengthSlider.addEventListener("input", () => {
+// helper to sync displayed length value with the slider
+function syncLengthDisplay() {
   lengthDisplay.textContent = lengthSlider.value;
+}
+
+// update display (and remember choice) whenever slider moves
+lengthSlider.addEventListener("input", () => {
+  syncLengthDisplay();
+  // store so value survives a refresh
+  localStorage.setItem('pwLength', lengthSlider.value);
 });
 
 generateButton.addEventListener("click", makePassword);
@@ -48,7 +56,6 @@ function makePassword() {
   updateStrengthMeter(newPassword);
 }
 
-
 function updateStrengthMeter(password) {
   const passwordLength = password.length;
   const hasUppercase = /[A-Z]/.test(password);
@@ -58,8 +65,6 @@ function updateStrengthMeter(password) {
 
   let strengthScore = 0;
 
-  // here the .min will get the minimum value
-  // but this will make sure that "at maximum" you would get 40
   strengthScore += Math.min(passwordLength * 2, 40);
 
   if (hasUppercase) strengthScore += 15;
@@ -122,7 +127,16 @@ function createRandomPassword(
   return password;
 }
 
-window.addEventListener("DOMContentLoaded", makePassword);
+// When the page loads we need to restore saved length (if any), sync the UI, and
+// generate an initial password so the strength meter has a value.
+window.addEventListener("DOMContentLoaded", () => {
+  const savedLength = localStorage.getItem('pwLength');
+  if (savedLength) {
+    lengthSlider.value = savedLength;
+  }
+  syncLengthDisplay();
+  makePassword();
+});
 
 copyButton.addEventListener("click", () => {
   if (!passwordInput.value) return;
